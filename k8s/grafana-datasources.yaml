@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: metrics-demo
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      # Prometheus for metrics
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+        editable: true
+        jsonData:
+          timeInterval: 15s
+
+      # Jaeger for traces
+      - name: Jaeger
+        type: jaeger
+        access: proxy
+        url: http://jaeger:16686
+        editable: true
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: 'loki'
+            spanStartTimeShift: '-1h'
+            spanEndTimeShift: '1h'
+            filterByTraceID: false
+            filterBySpanID: false
+
+      # Loki for logs (optional - would need to be deployed)
+      # - name: Loki
+      #   type: loki
+      #   access: proxy
+      #   url: http://loki:3100
+      #   editable: true

@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus-metrics-app
+  namespace: metrics-demo
+  labels:
+    app: prometheus-metrics
+    component: exporter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: prometheus-metrics
+      component: exporter
+  template:
+    metadata:
+      labels:
+        app: prometheus-metrics
+        component: exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: metrics-app
+        image: claude-test-prometheus-app:latest
+        imagePullPolicy: Never  # For local development with Docker
+        ports:
+        - name: metrics
+          containerPort: 8000
+          protocol: TCP
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "otel-collector:4317"

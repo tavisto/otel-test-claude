@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: metrics-demo
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - prometheus-config.yaml
+  - prometheus.yaml
+  - otel-collector-config.yaml
+  - otel-collector.yaml
+  - jaeger.yaml
+  - grafana-datasources.yaml
+  - grafana-dashboards-config.yaml
+  - grafana-dashboard.yaml
+  - grafana.yaml
+
+commonLabels:
+  project: prometheus-metrics-demo
+  managed-by: kustomize
+
+images:
+  - name: claude-test-prometheus-app
+    newName: claude-test-prometheus-app
+    newTag: latest

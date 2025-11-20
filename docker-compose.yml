@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  prometheus-app:
+    build: .
+    container_name: prometheus-metrics-exporter
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1

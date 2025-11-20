@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(just build)",
+      "Bash(just test)",
+      "Bash(curl -s 'http://localhost:3000/api/datasources/proxy/2/api/services')",
+      "Bash(python3 -c \"import sys, json; data=json.load(sys.stdin); print(''''Jaeger:'''', ''''OK'''' if ''''data'''' in data else ''''FAIL'''', ''''- Found'''', len(data.get(''''data'''', [])), ''''services'''')\")",
+      "Bash(curl -s 'http://localhost:3000/api/search?type=dash-db')",
+      "Bash(python3 -m json.tool)",
+      "Bash(kubectl apply -k k8s/)",
+      "Bash(kubectl rollout restart -n metrics-demo deployment/grafana)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

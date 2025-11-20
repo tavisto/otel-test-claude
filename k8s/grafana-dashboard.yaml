@@ -1,0 +1,298 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard
+  namespace: metrics-demo
+data:
+  metrics-and-traces-dashboard.json: |
+    {
+      "title": "Prometheus Metrics & Traces",
+        "tags": ["prometheus", "jaeger", "traces", "metrics"],
+        "timezone": "browser",
+        "schemaVersion": 16,
+        "version": 0,
+        "refresh": "10s",
+        "panels": [
+          {
+            "type": "row",
+            "title": "Metrics Overview",
+            "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+            "id": 1,
+            "collapsed": false
+          },
+          {
+            "title": "Request Rate by Endpoint",
+            "type": "timeseries",
+            "gridPos": {"h": 8, "w": 12, "x": 0, "y": 1},
+            "id": 2,
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total[1m])) by (endpoint, method)",
+                "legendFormat": "{{method}} {{endpoint}}",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "palette-classic"},
+                "custom": {
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "requests/sec",
+                  "axisPlacement": "auto",
+                  "fillOpacity": 10,
+                  "gradientMode": "none",
+                  "lineWidth": 2,
+                  "showPoints": "never"
+                },
+                "unit": "reqps"
+              }
+            },
+            "options": {
+              "legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max"]},
+              "tooltip": {"mode": "multi"}
+            }
+          },
+          {
+            "title": "Active Users",
+            "type": "stat",
+            "gridPos": {"h": 8, "w": 6, "x": 12, "y": 1},
+            "id": 3,
+            "targets": [
+              {
+                "expr": "avg(active_users)",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "thresholds"},
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {"value": null, "color": "green"},
+                    {"value": 50, "color": "yellow"},
+                    {"value": 80, "color": "red"}
+                  ]
+                },
+                "unit": "short"
+              }
+            },
+            "options": {
+              "graphMode": "area",
+              "orientation": "auto",
+              "textMode": "value_and_name",
+              "colorMode": "value"
+            }
+          },
+          {
+            "title": "Total Requests",
+            "type": "stat",
+            "gridPos": {"h": 4, "w": 6, "x": 18, "y": 1},
+            "id": 4,
+            "targets": [
+              {
+                "expr": "sum(http_requests_total)",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "thresholds"},
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [{"value": null, "color": "blue"}]
+                },
+                "unit": "short"
+              }
+            },
+            "options": {
+              "graphMode": "none",
+              "orientation": "auto",
+              "textMode": "value_and_name",
+              "colorMode": "value"
+            }
+          },
+          {
+            "title": "Request Rate (Total)",
+            "type": "stat",
+            "gridPos": {"h": 4, "w": 6, "x": 18, "y": 5},
+            "id": 5,
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total[1m]))",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "thresholds"},
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [{"value": null, "color": "green"}]
+                },
+                "unit": "reqps"
+              }
+            },
+            "options": {
+              "graphMode": "area",
+              "orientation": "auto",
+              "textMode": "value_and_name",
+              "colorMode": "value"
+            }
+          },
+          {
+            "title": "Request Duration (p95)",
+            "type": "timeseries",
+            "gridPos": {"h": 8, "w": 12, "x": 0, "y": 9},
+            "id": 6,
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le, endpoint))",
+                "legendFormat": "p95 {{endpoint}}",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              },
+              {
+                "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket[1m])) by (le, endpoint))",
+                "legendFormat": "p50 {{endpoint}}",
+                "refId": "B",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "palette-classic"},
+                "custom": {
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "duration",
+                  "axisPlacement": "auto",
+                  "fillOpacity": 10,
+                  "gradientMode": "opacity",
+                  "lineWidth": 2,
+                  "showPoints": "never"
+                },
+                "unit": "s"
+              }
+            },
+            "options": {
+              "legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max"]},
+              "tooltip": {"mode": "multi"}
+            }
+          },
+          {
+            "title": "Request Distribution by Endpoint",
+            "type": "piechart",
+            "gridPos": {"h": 8, "w": 12, "x": 12, "y": 9},
+            "id": 7,
+            "targets": [
+              {
+                "expr": "sum(http_requests_total) by (endpoint)",
+                "legendFormat": "{{endpoint}}",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "palette-classic"},
+                "unit": "short"
+              }
+            },
+            "options": {
+              "legend": {"displayMode": "table", "placement": "right", "values": ["value", "percent"]},
+              "pieType": "pie",
+              "tooltip": {"mode": "single"}
+            }
+          },
+          {
+            "type": "row",
+            "title": "Distributed Traces",
+            "gridPos": {"h": 1, "w": 24, "x": 0, "y": 17},
+            "id": 8,
+            "collapsed": false
+          },
+          {
+            "title": "Recent Traces",
+            "type": "traces",
+            "gridPos": {"h": 12, "w": 24, "x": 0, "y": 18},
+            "id": 9,
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {"type": "jaeger", "uid": "PC9A941E8F2E49454"},
+                "queryType": "search",
+                "query": "prometheus-metrics-app",
+                "limit": 20
+              }
+            ],
+            "options": {
+              "showSpanFilters": true
+            }
+          },
+          {
+            "type": "row",
+            "title": "Metrics to Traces Correlation",
+            "gridPos": {"h": 1, "w": 24, "x": 0, "y": 30},
+            "id": 10,
+            "collapsed": false
+          },
+          {
+            "title": "Request Rate with Trace Links",
+            "type": "timeseries",
+            "gridPos": {"h": 10, "w": 24, "x": 0, "y": 31},
+            "id": 11,
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total[1m])) by (endpoint)",
+                "legendFormat": "{{endpoint}}",
+                "refId": "A",
+                "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"}
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "color": {"mode": "palette-classic"},
+                "custom": {
+                  "axisCenteredZero": false,
+                  "axisColorMode": "text",
+                  "axisLabel": "requests/sec",
+                  "axisPlacement": "auto",
+                  "fillOpacity": 10,
+                  "gradientMode": "none",
+                  "lineWidth": 2,
+                  "showPoints": "auto"
+                },
+                "unit": "reqps",
+                "links": [
+                  {
+                    "title": "View Traces",
+                    "url": "/explore?left=[\"now-1h\",\"now\",\"Jaeger\",{\"query\":\"prometheus-metrics-app\"}]"
+                  }
+                ]
+              }
+            },
+            "options": {
+              "legend": {"displayMode": "table", "placement": "right", "calcs": ["mean", "max", "last"]},
+              "tooltip": {"mode": "multi"}
+            }
+          }
+        ],
+        "time": {"from": "now-15m", "to": "now"},
+        "timepicker": {
+          "refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]
+        },
+        "templating": {"list": []},
+        "annotations": {"list": []},
+        "editable": true,
+        "fiscalYearStartMonth": 0,
+        "graphTooltip": 1,
+        "links": [],
+        "liveNow": false,
+        "weekStart": ""
+    }
